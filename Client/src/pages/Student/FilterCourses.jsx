@@ -32,6 +32,10 @@ const categories = [
   {
     id: "artificial intelligence",
     label: "artificial intelligence",
+  },
+  {
+    id:"cloud computing",
+    label:"cloud computing",
   }
 ];
 const FilterCourses = ({ FilterCoursesHandler }) => {

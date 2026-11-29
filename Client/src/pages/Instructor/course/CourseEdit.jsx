@@ -113,7 +113,7 @@ const CourseEdit = () => {
     formData.append("description", input.description);
     formData.append("category", input.category);
     formData.append("level", input.level);
-    formData.append("price", input.price);
+    formData.append("price", input.price === "" || input.price === undefined ? 0 : Number(input.price));
     formData.append("isPublished",input.isPublished)
     formData.append("thumbnail", input.thumbnail);
 
@@ -210,34 +210,19 @@ const CourseEdit = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    <SelectItem value="programming">programming</SelectItem>
+                    <SelectItem value="programming">development</SelectItem>
                     <SelectItem value="networking">networking</SelectItem>
                     <SelectItem value="artificial intelligence">
                       artificial intelligence
                     </SelectItem>
-                    <SelectItem value="artificial intelligence">
-                      artificial intelligence
+                    <SelectItem value="hacking">
+                      hacking
                     </SelectItem>
-                    <SelectItem value="artificial intelligence">
-                      artificial intelligence
+                    <SelectItem value="data science">
+                      data science
                     </SelectItem>
-                    <SelectItem value="artificial intelligence">
-                      artificial intelligence
-                    </SelectItem>
-                    <SelectItem value="artificial intelligence">
-                      artificial intelligence
-                    </SelectItem>
-                    <SelectItem value="artificial intelligence">
-                      artificial intelligence
-                    </SelectItem>
-                    <SelectItem value="artificial intelligence">
-                      artificial intelligence
-                    </SelectItem>
-                    <SelectItem value="artificial intelligence">
-                      artificial intelligence
-                    </SelectItem>
-                    <SelectItem value="artificial intelligence">
-                      artificial intelligence
+                    <SelectItem value="cloud computing">
+                      cloud computing
                     </SelectItem>
                   </SelectGroup>
                 </SelectContent>
@@ -261,7 +246,7 @@ const CourseEdit = () => {
             <div>
               <Label>Price</Label>
               <Input
-                value={input.price}
+                value={input?.price}
                 onChange={handlePrice}
                 type="number"
                 placeholder="Rs"
