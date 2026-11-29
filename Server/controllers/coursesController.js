@@ -194,6 +194,64 @@ export const getCreatorCourses = async (req, res) => {
   }
 };
 
+// export const updateCourse = async (req, res) => {
+//   try {
+//     const courseId = req.params.courseId;
+//     const { title, subTitle, description, category, level, price, isPublished } = req.body;
+//     const thumbnail = req.file;
+
+//     let course = await Course.findById(courseId);
+
+//     if (!course) {
+//       return res.status(404).json({
+//         message: "no course found",
+//         success: false,
+//       });
+//     }
+//     let updateThumbnail;
+//     if (thumbnail) {
+//       if (course.thumbnail) {
+//         const publicId = course.thumbnail.split("/").pop().split(".")[0];
+//         await deleteMedia(publicId);
+//       }
+//       updateThumbnail = await uploadMedia(thumbnail.path);
+//     }
+    
+//     const parseIsPublished = isPublished === "true"
+
+//     const updatedData = {
+//       title,
+//       subTitle,
+//       description,
+//       category,
+//       level,
+//       price,
+//       isPublished:parseIsPublished
+//     };
+
+//     if (updateThumbnail) {
+//       updatedData.thumbnail = updateThumbnail?.secure_url;
+//     }
+
+//     course = await Course.findByIdAndUpdate(courseId, updatedData, {
+//       new: true,
+//     });
+
+//     return res.status(200).json({
+//       course,
+//       message: "course updated successfully",
+//     });
+//   } catch (error) {
+//     console.log("error occoured in update course middleware :", error);
+//     return res.status(500).json({
+//       message: "course updation faild",
+//       success: false,
+//     });
+//   }
+// };
+
+
+
 export const updateCourse = async (req, res) => {
   try {
     const courseId = req.params.courseId;
@@ -208,16 +266,18 @@ export const updateCourse = async (req, res) => {
         success: false,
       });
     }
+
     let updateThumbnail;
     if (thumbnail) {
       if (course.thumbnail) {
         const publicId = course.thumbnail.split("/").pop().split(".")[0];
         await deleteMedia(publicId);
       }
-      updateThumbnail = await uploadMedia(thumbnail.path);
+      // Pass the file object (with buffer) instead of thumbnail.path
+      updateThumbnail = await uploadMedia(thumbnail);
     }
-    
-    const parseIsPublished = isPublished === "true"
+
+    const parseIsPublished = isPublished === "true" || isPublished === true;
 
     const updatedData = {
       title,
@@ -225,16 +285,23 @@ export const updateCourse = async (req, res) => {
       description,
       category,
       level,
-      price,
-      isPublished:parseIsPublished
+      isPublished: parseIsPublished,
     };
 
-    if (updateThumbnail) {
-      updatedData.thumbnail = updateThumbnail?.secure_url;
+    if (price !== undefined && price !== "" && price !== "undefined") {
+      const numericPrice = Number(price);
+      if (!Number.isNaN(numericPrice)) {
+        updatedData.price = numericPrice;
+      }
+    }
+
+    if (updateThumbnail?.secure_url) {
+      updatedData.thumbnail = updateThumbnail.secure_url;
     }
 
     course = await Course.findByIdAndUpdate(courseId, updatedData, {
-      new: true,
+      returnDocument: "after",
+      runValidators: true,
     });
 
     return res.status(200).json({
@@ -249,6 +316,9 @@ export const updateCourse = async (req, res) => {
     });
   }
 };
+
+
+
 
 export const getCourse = async (req, res) => {
   try {
