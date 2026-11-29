@@ -22,25 +22,17 @@ const categories = [
     label: "development",
   },
   {
-    id: "categor 03",
-    label: "categor 03",
+    id: "data science",
+    label: "data science",
   },
   {
-    id: "categor 04",
-    label: "categor 04",
+    id: "hacking",
+    label: "hacking",
   },
   {
-    id: "categor 05",
-    label: "categor 05",
-  },
-  {
-    id: "categor 06",
-    label: "categor 06",
-  },
-  {
-    id: "categor 07",
-    label: "categor 07",
-  },
+    id: "artificial intelligence",
+    label: "artificial intelligence",
+  }
 ];
 const FilterCourses = ({ FilterCoursesHandler }) => {
   const [selectedCategories, setSelectedCategories] = useState([]);
