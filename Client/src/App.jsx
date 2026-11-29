@@ -89,27 +89,27 @@ const routes = createBrowserRouter([
           </AuthenticatedUser>
         ),
       },
-      {
-        path: "learning",
-        element: (
-          <ProtectedRoute>
-            <Learning />
-          </ProtectedRoute>
-        ),
-      },
-      {
+       {
         path: "courseinfo/:courseId",
         element: (
-          <ProtectedRoute>
+          
             <CourseInfo />
-          </ProtectedRoute>
+          
         ),
       },
       {
         path: "course/:courseId",
         element: (
-          <ProtectedRoute>
+         
             <SearchPage />
+          
+        ),
+      },
+      {
+        path: "learning",
+        element: (
+          <ProtectedRoute>
+            <Learning />
           </ProtectedRoute>
         ),
       },
