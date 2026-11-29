@@ -35,7 +35,7 @@ function CourseInfo() {
 
   // const { course, purchased } = detailsData || {};
   const { course } = detailsData || {};
-  const purchased = true;
+  const purchased = course?.purchased;
 
   console.log(detailsData);
 
@@ -71,9 +71,9 @@ function CourseInfo() {
           </p>
           <div className="flex flex-row gap-2">
             <BadgeInfo size={18} />
-            <p>last updated : {course?.createdAt.split("T")[0]}</p>
+            <p>last updated : {course?.createdAt?.split("T")[0]}</p>
           </div>
-          students enrolled : {course?.enrolledStudents.length}
+          students enrolled : {course?.enrolledStudents?.length}
         </div>
       </div>
       <div className="max-w-7xl mx-auto px-4 md:px-8 flex flex-wrap gap-4 text-sm">
@@ -117,21 +117,22 @@ function CourseInfo() {
   light={false}
 /> */}
 
-                {!course?.lectures?.[0]?.lectureUrl ? (
-                  <p className="text-white">Loading video...</p>
-                ) : (
-                  <ReactPlayer
-                    width="100%"
-                    height="100%"
-                    // url ={course?.lectures?.[0]?.lectureUrl}
-                    controls={true}  >
-                  
-                    <source
-                      src={course.lectures[0].lectureUrl}
-                      type="video/mp4"
-                    />
-                  </ReactPlayer>
-                )}
+               {course?.lectures?.[0]?.lectureUrl ? (
+    <ReactPlayer
+      width="100%"
+      height="100%"
+      url={course.lectures[0].lectureUrl}
+      controls={true}
+    />
+  ) : course?.thumbnail ? (
+    <img
+      src={course.thumbnail}
+      alt={course?.title || "Course thumbnail"}
+      className="w-full h-full object-cover rounded-md"
+    />
+  ) : (
+    <p>No preview available</p>
+  )}
                 {/* {console.log(ReactPlayer)} */}
                 {/* <ReactPlayer
                
