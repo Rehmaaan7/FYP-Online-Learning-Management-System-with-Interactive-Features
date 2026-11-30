@@ -365,30 +365,63 @@ export const stripeWebhook = async (req, res) => {
   return res.status(200).json({ received: true });
 };
 
-export const getPurchaseDetailsWithStatus = async (req, res) => {
+// export const getPurchaseDetailsWithStatus = async (req, res) => {
+//   try {
+//     const { courseId } = req.params;
+//     const userId = req.id;
+
+//     const course = await Course.findById(courseId)
+//       .populate({ path: "creator" })
+//       .populate({ path: "lectures" });
+
+//     if (!course) {
+//       return res.status(404).json({
+//         message: "course not found",
+//       });
+//     }
+
+//     const purchased = await purchaseCourse.findOne({courseId, userId, status:"completed"})
+
+//     return res.status(200).json({
+//       course,
+//       purchased: !!purchased
+//     })
+    
+//   } catch (error) {console.log(error)}
+// };
+
+
+
+
+
+export const getPurchaseStatus = async (req, res) => {
   try {
     const { courseId } = req.params;
     const userId = req.id;
 
-    const course = await Course.findById(courseId)
-      .populate({ path: "creator" })
-      .populate({ path: "lectures" });
-
-    if (!course) {
-      return res.status(404).json({
-        message: "course not found",
-      });
-    }
-
-    const purchased = await purchaseCourse.findOne({courseId, userId, status:"completed"})
+    const purchased = await purchaseCourse.exists({
+      courseId,
+      userId,
+      status: "completed",
+    });
 
     return res.status(200).json({
-      course,
-      purchased: !!purchased
-    })
-    
-  } catch (error) {console.log(error)}
+      success: true,
+      purchased: !!purchased,
+    });
+
+  } catch (error) {
+    console.log("Error checking purchase status:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Checking purchase status failed",
+    });
+  }
 };
+
+
+
 
 
 export const getUserPurchasedCourses = async (req, res) => {
@@ -396,7 +429,7 @@ export const getUserPurchasedCourses = async (req, res) => {
     const {courseId} = req.params
     const userId = req.id
 
-    const getPurchasedCourses = await purchaseCourse.find({status:"completed"}).populate("courseId")
+    const getPurchasedCourses = await purchaseCourse.find({courseId, userId, status:"completed"}).populate("courseId")
 
     if (!getPurchasedCourses) {
       return res.status(404).json({

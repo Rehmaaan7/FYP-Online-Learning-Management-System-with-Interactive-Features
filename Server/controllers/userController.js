@@ -1,6 +1,6 @@
 import { User } from "../model/userModel.js";
 import bcrypt from "bcryptjs";
-import { generateTOken } from "../utils/generate.token.js";
+import { cookieOptions, generateTOken } from "../utils/generate.token.js";
 import { deleteMedia, uploadMedia } from "../utils/cloudinary.js";
 import { response } from "express";
 
@@ -75,20 +75,45 @@ export const LogIn = async (req, res) => {
   }
 };
 
+// export const LogOut = (req, res) => {
+//   try {
+//     return res.status(201).cookie("token", "", { maxAge: 0 }).json({
+//       message: "logged out successfully",
+//       success: true,
+//     });
+//   } catch (error) {
+//     console.log("error occured in logging out : ", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: "logging out failed",
+//     });
+//   }
+// };
+
+
+
 export const LogOut = (req, res) => {
   try {
-    return res.status(201).cookie("token", "", { maxAge: 0 }).json({
-      message: "logged out successfully",
-      success: true,
-    });
+    return res
+      .clearCookie("token", cookieOptions)
+      .status(200)
+      .json({
+        message: "Logged out successfully",
+        success: true,
+      });
   } catch (error) {
-    console.log("error occured in logging out : ", error);
+    console.log("Error occurred in logging out:", error);
+
     return res.status(500).json({
       success: false,
-      message: "logging out failed",
+      message: "Logging out failed",
     });
   }
 };
+
+
+
+
 export const getUserProfile = async (req, res) => {
   try {
     const userId = req.id;
@@ -112,63 +137,63 @@ export const getUserProfile = async (req, res) => {
   }
 };
 
-export const updateProfile = async (req, res) => {
-  try {
-    const userId = req.id;
-    const {name}  = req.body;
-    const profilePhoto = req.file;
+// export const updateProfile = async (req, res) => {
+//   try {
+//     const userId = req.id;
+//     const {name}  = req.body;
+//     const profilePhoto = req.file;
 
-    const user = await User.findById(userId);
+//     const user = await User.findById(userId);
 
-    if (!user) {
-      return res.status(404).json({
-        message: "user not found",
-        success: false,
-      });
-    }
+//     if (!user) {
+//       return res.status(404).json({
+//         message: "user not found",
+//         success: false,
+//       });
+//     }
 
-    let photoUrl = user.photoUrl;
+//     let photoUrl = user.photoUrl;
 
-    if (profilePhoto) {
-      if (user.photoUrl) {
-        const publicId = user.photoUrl.split("/").pop().split(".")[0];
-        await deleteMedia(publicId);
-      }
-      console.log("REQ.FILE:", req.file);
-      const filePath = profilePhoto.path.replace(/\\/g, "/");
+//     if (profilePhoto) {
+//       if (user.photoUrl) {
+//         const publicId = user.photoUrl.split("/").pop().split(".")[0];
+//         await deleteMedia(publicId);
+//       }
+//       console.log("REQ.FILE:", req.file);
+//       const filePath = profilePhoto.path.replace(/\\/g, "/");
 
-      const cloudResponse = await uploadMedia(filePath);
-      // const cloudResponse = await uploadMedia(profilePhoto.path);
+//       const cloudResponse = await uploadMedia(filePath);
+//       // const cloudResponse = await uploadMedia(profilePhoto.path);
 
-      if (!cloudResponse) {
-        return res.status(500).json({
-          success: false,
-          message: "Image upload failed",
-        });
-      }
+//       if (!cloudResponse) {
+//         return res.status(500).json({
+//           success: false,
+//           message: "Image upload failed",
+//         });
+//       }
 
-      photoUrl = cloudResponse.secure_url;
-    }
+//       photoUrl = cloudResponse.secure_url;
+//     }
 
-    const updatedUser = await User.findByIdAndUpdate(
-  userId,
-  { name, photoUrl },
-  { returnDocument: "after" } 
-).select("-password");
+//     const updatedUser = await User.findByIdAndUpdate(
+//   userId,
+//   { name, photoUrl },
+//   { returnDocument: "after" } 
+// ).select("-password");
 
-    return res.status(200).json({
-      success: true,
-      user: updatedUser,
-      message: "user updated successfully",
-    });
-  } catch (error) {
-    console.log("error in updating profile:", error);
-    return res.status(500).json({
-      success: false,
-      message: "updation of profile failed",
-    });
-  }
-};
+//     return res.status(200).json({
+//       success: true,
+//       user: updatedUser,
+//       message: "user updated successfully",
+//     });
+//   } catch (error) {
+//     console.log("error in updating profile:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: "updation of profile failed",
+//     });
+//   }
+// };
 
 // export const updateProfile =async (req, res) => {
 //   try {
@@ -210,3 +235,99 @@ export const updateProfile = async (req, res) => {
 //   }
 
 // }
+
+
+
+
+
+
+
+
+
+
+
+export const updateProfile = async (req, res) => {
+  try {
+    const userId = req.id;
+    const { name } = req.body;
+    const profilePhoto = req.file;
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const updatedFields = {};
+
+    // Update name if provided
+    if (name !== undefined) {
+      if (!name.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: "Name cannot be empty",
+        });
+      }
+
+      updatedFields.name = name.trim();
+    }
+
+    // Upload new profile photo using Multer memoryStorage
+    if (profilePhoto) {
+      const cloudResponse = await uploadMedia(profilePhoto);
+
+      if (!cloudResponse?.secure_url) {
+        return res.status(500).json({
+          success: false,
+          message: "Profile photo upload failed",
+        });
+      }
+
+      updatedFields.photoUrl = cloudResponse.secure_url;
+
+      // Delete old profile photo after successful new upload
+      if (user.photoUrl) {
+        try {
+          const publicId = user.photoUrl
+            .split("/")
+            .pop()
+            .split(".")[0];
+
+          await deleteMedia(publicId);
+        } catch (deleteError) {
+          console.log(
+            "Old profile photo deletion failed:",
+            deleteError
+          );
+        }
+      }
+    }
+
+    // Update user in MongoDB
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      { $set: updatedFields },
+      {
+        new: true,
+        runValidators: true,
+      }
+    ).select("-password");
+
+    return res.status(200).json({
+      success: true,
+      user: updatedUser,
+      message: "Profile updated successfully",
+    });
+
+  } catch (error) {
+    console.log("Error in updating profile:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Profile update failed",
+    });
+  }
+};

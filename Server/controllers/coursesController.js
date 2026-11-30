@@ -31,16 +31,12 @@ export const createCourse = async (req, res) => {
     });
   }
 };
+
+
+
 export const getCourses = async(req, res)=>{
   try {
     const courses = await Course.find({isPublished:true}).populate({path:"creator", select:"name photoUrl"})
-    if (!courses) {
-      return res.status(404).json({
-        success:false,
-        message:"no course found"
-      })
-      
-    }
     return res.status(200).json({
       courses
     })
@@ -53,6 +49,50 @@ export const getCourses = async(req, res)=>{
     })
   }
 }
+
+
+
+
+
+export const getCourse = async (req, res) => {
+  try {
+    const { courseId } = req.params;
+
+    const course = await Course.findOne({
+      _id: courseId,
+      isPublished: true,
+    })
+      .populate({
+        path: "creator",
+        select: "name photoUrl",
+      })
+      .populate({
+        path: "lectures",
+        select: "lectureTitle isPreviewFree",
+      });
+
+    if (!course) {
+      return res.status(404).json({
+        success: false,
+        message: "Course not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      course,
+    });
+
+  } catch (error) {
+    console.log("Error fetching course:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Fetching course failed",
+    });
+  }
+};
+
 
 // export const getSearchedCourses = async(req, res)=>{
 //   try {
@@ -88,88 +128,438 @@ export const getCourses = async(req, res)=>{
 
 
 
+// export const getSearchedCourses = async (req, res) => {
+//   try {
+//      let { searchQeury = "", categories = "", sort = "" } = req.query;
+
+//     categories = categories ? categories.split(",") : [];
+   
+
+//     const courses = await Course.aggregate([
+//       {
+//         $match: {
+//           isPublished: true,
+//           $or: [
+//             { title: { $regex: searchQeury, $options: "i" } },
+//             { subTitle: { $regex: searchQeury, $options: "i" } },
+//             { category: { $regex: searchQeury, $options: "i" } }
+//           ]
+//         }
+//       },
+
+//       // ✅ Create relevance score
+//       {
+//         $addFields: {
+//           score: {
+//             $add: [
+//               {
+//                 $cond: [
+//                   { $regexMatch: { input: "$title", regex: searchQeury, options: "i" } },
+//                   3,
+//                   0
+//                 ]
+//               },
+//               {
+//                 $cond: [
+//                   { $regexMatch: { input: "$subTitle", regex: searchQeury, options: "i" } },
+//                   2,
+//                   0
+//                 ]
+//               },
+//               {
+//                 $cond: [
+//                   { $regexMatch: { input: "$category", regex: searchQeury, options: "i" } },
+//                   1,
+//                   0
+//                 ]
+//               }
+//             ]
+//           }
+//         }
+//       },
+
+//       // ✅ sort by relevance first
+//       { $sort: { score: -1 } }
+//     ]);
+
+//     // Optional: category filter (extra refinement)
+//     let filteredCourses = courses;
+
+//     if (categories.length > 0) {
+//       filteredCourses = courses.filter((course) =>
+//         categories.includes(course.category)
+//       );
+//     }
+
+//     // Optional: price sorting (applied AFTER search ranking)
+//     if (sort === "low") {
+//       filteredCourses.sort((a, b) => a.price - b.price);
+//     } else if (sort === "high") {
+//       filteredCourses.sort((a, b) => b.price - a.price);
+//     }
+
+//     return res.status(200).json({
+//       courses: filteredCourses || []
+//     });
+
+//   } catch (error) {
+//     console.log("search error:", error);
+//     return res.status(500).json({
+//       message: "Search failed",
+//       success: false
+//     });
+//   }
+// };
+
+
+
+
+
+
+
+
+// const escapeRegex = (str = "") =>
+//   String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// export const getSearchedCourses = async (req, res) => {
+//   try {
+//     let { searchQeury = "", categories = "", sort = "" } = req.query;
+
+//     const safeQuery = escapeRegex(String(searchQeury).trim());
+//     const parsedCategories =
+//       typeof categories === "string" && categories.trim()
+//         ? categories
+//             .split(",")
+//             .map((c) => c.trim())
+//             .filter(Boolean)
+//         : Array.isArray(categories)
+//           ? categories
+//           : [];
+
+//     const courses = await Course.aggregate([
+//       {
+//         $match: {
+//           isPublished: true,
+//           $or: [
+//             { title: { $regex: safeQuery, $options: "i" } },
+//             { subTitle: { $regex: safeQuery, $options: "i" } },
+//             { category: { $regex: safeQuery, $options: "i" } },
+//           ],
+//         },
+//       },
+//       {
+//         $addFields: {
+//           score: {
+//             $add: [
+//               {
+//                 $cond: [
+//                   {
+//                     $regexMatch: {
+//                       input: { $ifNull: ["$title", ""] },
+//                       regex: safeQuery,
+//                       options: "i",
+//                     },
+//                   },
+//                   3,
+//                   0,
+//                 ],
+//               },
+//               {
+//                 $cond: [
+//                   {
+//                     $regexMatch: {
+//                       input: { $ifNull: ["$subTitle", ""] },
+//                       regex: safeQuery,
+//                       options: "i",
+//                     },
+//                   },
+//                   2,
+//                   0,
+//                 ],
+//               },
+//               {
+//                 $cond: [
+//                   {
+//                     $regexMatch: {
+//                       input: { $ifNull: ["$category", ""] },
+//                       regex: safeQuery,
+//                       options: "i",
+//                     },
+//                   },
+//                   1,
+//                   0,
+//                 ],
+//               },
+//             ],
+//           },
+//         },
+//       },
+//       {
+//         $lookup: {
+//           from: "users",
+//           localField: "creator",
+//           foreignField: "_id",
+//           as: "creatorInfo",
+//         },
+//       },
+//       {
+//         $unwind: {
+//           path: "$creatorInfo",
+//           preserveNullAndEmptyArrays: true,
+//         },
+//       },
+//       {
+//         $addFields: {
+//           creator: {
+//             $cond: [
+//               { $ifNull: ["$creatorInfo._id", false] },
+//               {
+//                 _id: "$creatorInfo._id",
+//                 name: "$creatorInfo.name",
+//                 photoUrl: "$creatorInfo.photoUrl",
+//               },
+//               "$creator",
+//             ],
+//           },
+//         },
+//       },
+//       {
+//         $project: {
+//           creatorInfo: 0,
+//         },
+//       },
+//       { $sort: { score: -1 } },
+//     ]);
+
+//     let filteredCourses = courses;
+
+//     if (parsedCategories.length > 0) {
+//       filteredCourses = filteredCourses.filter((course) =>
+//         parsedCategories.includes(course.category)
+//       );
+//     }
+
+//     if (sort === "low") {
+//       filteredCourses.sort((a, b) => Number(a.price ?? 0) - Number(b.price ?? 0));
+//     } else if (sort === "high") {
+//       filteredCourses.sort((a, b) => Number(b.price ?? 0) - Number(a.price ?? 0));
+//     }
+
+//     return res.status(200).json({
+//       courses: filteredCourses,
+//     });
+//   } catch (error) {
+//     console.log("search error:", error);
+//     return res.status(500).json({
+//       message: "Search failed",
+//       success: false,
+//     });
+//   }
+// };
+
+
+
+
+
+const escapeRegex = (str = "") =>
+  String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export const getSearchedCourses = async (req, res) => {
   try {
-     let { searchQeury = "", categories = "", sort = "" } = req.query;
+    // Keep the existing parameter name for compatibility
+   const {
+  query = "",
+  categories = "",
+  sort = "",
+} = req.query;
 
-    categories = categories ? categories.split(",") : [];
-    console.log("search quer  .................. = ",searchQeury)
+const searchText = String(query).trim().toLowerCase();
+
+    const tokens = searchText
+      .split(/\s+/)
+      .filter(Boolean);
+
+    const parsedCategories =
+      typeof categories === "string"
+        ? categories.split(",").map((c) => c.trim()).filter(Boolean)
+        : Array.isArray(categories)
+          ? categories
+          : [];
+
+    // Every search word must match at least one searchable field
+    const tokenConditions = tokens.map((token) => {
+      const regex = escapeRegex(token);
+
+      return {
+        $or: [
+          { title: { $regex: regex, $options: "i" } },
+          { subTitle: { $regex: regex, $options: "i" } },
+          { category: { $regex: regex, $options: "i" } },
+        ],
+      };
+    });
+
+    const matchConditions = {
+      isPublished: true,
+    };
+
+    if (tokenConditions.length > 0) {
+      matchConditions.$and = tokenConditions;
+    }
+
+    if (parsedCategories.length > 0) {
+      matchConditions.category = { $in: parsedCategories };
+    }
 
     const courses = await Course.aggregate([
       {
-        $match: {
-          isPublished: true,
-          $or: [
-            { title: { $regex: searchQeury, $options: "i" } },
-            { subTitle: { $regex: searchQeury, $options: "i" } },
-            { category: { $regex: searchQeury, $options: "i" } }
-          ]
-        }
+        $match: matchConditions,
       },
-
-      // ✅ Create relevance score
+      {
+        $lookup: {
+          from: "users",
+          localField: "creator",
+          foreignField: "_id",
+          as: "creatorInfo",
+        },
+      },
+      {
+        $unwind: {
+          path: "$creatorInfo",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
       {
         $addFields: {
-          score: {
-            $add: [
+          creator: {
+            $cond: [
+              { $ifNull: ["$creatorInfo._id", false] },
               {
-                $cond: [
-                  { $regexMatch: { input: "$title", regex: searchQeury, options: "i" } },
-                  3,
-                  0
-                ]
+                _id: "$creatorInfo._id",
+                name: "$creatorInfo.name",
+                photoUrl: "$creatorInfo.photoUrl",
               },
-              {
-                $cond: [
-                  { $regexMatch: { input: "$subTitle", regex: searchQeury, options: "i" } },
-                  2,
-                  0
-                ]
-              },
-              {
-                $cond: [
-                  { $regexMatch: { input: "$category", regex: searchQeury, options: "i" } },
-                  1,
-                  0
-                ]
-              }
-            ]
-          }
-        }
+              "$creator",
+            ],
+          },
+        },
       },
-
-      // ✅ sort by relevance first
-      { $sort: { score: -1 } }
+      {
+        $project: {
+          creatorInfo: 0,
+        },
+      },
     ]);
 
-    // Optional: category filter (extra refinement)
-    let filteredCourses = courses;
+    // Calculate relevance scores in JavaScript
+    const normalizedCourses = courses.map((course) => {
+      const title = String(course.title || "").toLowerCase();
+      const subtitle = String(course.subTitle || "").toLowerCase();
+      const category = String(course.category || "").toLowerCase();
 
-    if (categories.length > 0) {
-      filteredCourses = courses.filter((course) =>
-        categories.includes(course.category)
+      let score = 0;
+
+      if (searchText) {
+        // Exact title match
+        if (title === searchText) {
+          score += 10000;
+        }
+
+        // Title starts with the complete search phrase
+        else if (title.startsWith(searchText)) {
+          score += 7000;
+        }
+
+        // Title contains the complete search phrase
+        else if (title.includes(searchText)) {
+          score += 5000;
+        }
+
+        // Match individual search words
+        const titleMatches = tokens.filter((word) =>
+          title.includes(word)
+        ).length;
+
+        const subtitleMatches = tokens.filter((word) =>
+          subtitle.includes(word)
+        ).length;
+
+        const categoryMatches = tokens.filter((word) =>
+          category.includes(word)
+        ).length;
+
+        score += titleMatches * 500;
+        score += subtitleMatches * 100;
+        score += categoryMatches * 30;
+
+        // Give extra priority when all words appear in the title
+        if (tokens.length > 0 && titleMatches === tokens.length) {
+          score += 2000;
+        }
+
+        // Complete subtitle match
+        if (subtitle.includes(searchText)) {
+          score += 300;
+        }
+
+        // Complete category match
+        if (category === searchText) {
+          score += 150;
+        }
+      }
+
+      return {
+        ...course,
+        _searchScore: score,
+      };
+    });
+
+    // Sort results
+    if (sort === "low") {
+      normalizedCourses.sort(
+        (a, b) =>
+          Number(a.price ?? 0) - Number(b.price ?? 0) ||
+          b._searchScore - a._searchScore
+      );
+    } else if (sort === "high") {
+      normalizedCourses.sort(
+        (a, b) =>
+          Number(b.price ?? 0) - Number(a.price ?? 0) ||
+          b._searchScore - a._searchScore
+      );
+    } else {
+      normalizedCourses.sort(
+        (a, b) =>
+          b._searchScore - a._searchScore ||
+          new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
       );
     }
 
-    // Optional: price sorting (applied AFTER search ranking)
-    if (sort === "low") {
-      filteredCourses.sort((a, b) => a.price - b.price);
-    } else if (sort === "high") {
-      filteredCourses.sort((a, b) => b.price - a.price);
-    }
+    // Remove internal search score
+    const filteredCourses = normalizedCourses.map(
+      ({ _searchScore, ...course }) => course
+    );
 
     return res.status(200).json({
-      courses: filteredCourses || []
+      success: true,
+      courses: filteredCourses,
     });
 
   } catch (error) {
-    console.log("search error:", error);
+    console.log("Search error:", error);
+
     return res.status(500).json({
+      success: false,
       message: "Search failed",
-      success: false
     });
   }
 };
+
+
+
+
+
+
 
 export const getCreatorCourses = async (req, res) => {
   try {
@@ -320,29 +710,29 @@ export const updateCourse = async (req, res) => {
 
 
 
-export const getCourse = async (req, res) => {
-  try {
-    const courseId = req.params.courseId;
+// export const getCourse = async (req, res) => {
+//   try {
+//     const courseId = req.params.courseId;
 
-    const course = await Course.findById(courseId);
-    if (!course) {
-      return res.status(404).json({
-        message: "course not found",
-        success: false,
-      });
-    }
+//     const course = await Course.findById(courseId);
+//     if (!course) {
+//       return res.status(404).json({
+//         message: "course not found",
+//         success: false,
+//       });
+//     }
 
-    return res.status(200).json({
-      course,
-    });
-  } catch (error) {
-    console.log("error from getCourse controller: ", error);
-    return res.status(500).json({
-      message: "fetching course failed",
-      success: false,
-    });
-  }
-};
+//     return res.status(200).json({
+//       course,
+//     });
+//   } catch (error) {
+//     console.log("error from getCourse controller: ", error);
+//     return res.status(500).json({
+//       message: "fetching course failed",
+//       success: false,
+//     });
+//   }
+// };
 
 export const createLecture = async (req, res) => {
   try {

@@ -20,7 +20,7 @@
 
 import express from "express";
 import {
-  getPurchaseDetailsWithStatus,
+  getPurchaseStatus,
   getUserPurchasedCourses,
   stripeSession,
   stripeWebhook,
@@ -34,7 +34,7 @@ const router = express.Router();
 router.post("/checkout/create-checkout-session",authenticationMiddleware, stripeSession);
 
 router.post("/webhook", express.raw({ type: "application/json" }),stripeWebhook);
-router.get("/course/:courseId/detail-with-status", authenticationMiddleware, getPurchaseDetailsWithStatus)
+router.get("/course/:courseId/status",authenticationMiddleware, getPurchaseStatus)
 router.get("/", authenticationMiddleware, getUserPurchasedCourses)
 
 
