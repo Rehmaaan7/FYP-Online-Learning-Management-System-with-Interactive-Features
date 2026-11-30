@@ -24,45 +24,34 @@ export const courseApi = createApi({
       }),
     }),
     getSearchedCourses: builder.query({
-      query:({searchQuery, categories, sort})=>{
-          let qeuryString = `/search?query=${encodeURIComponent(searchQuery)}`
+  query: ({ searchQuery, categories, sort }) => {
+    let queryString = `/search?query=${encodeURIComponent(searchQuery)}`;
 
-          // adding categories also into query
-          if (categories && categories.length>0) {
-              const categorySting = categories.map(encodeURIComponent).join(",");
-              qeuryString +=`&categories=${categorySting}`
+    if (categories && categories.length > 0) {
+      const categoryString = categories
+        .map(encodeURIComponent)
+        .join(",");
 
-          }
-          // adding sort criteria also into query
-          if (sort) {
-              qeuryString+=`&sort=${encodeURIComponent(sort)}`
-          }
-          return {
-              url:qeuryString,
-              method:"GET"
-          }
-      }
-      // // query: ({ searchQeury, categories, sort }) => {
-      // //   console.log("searchQeury =", searchQeury);
-      // //   console.log("categories =", categories);
-      // //   console.log("sort =", sort);
+      queryString += `&categories=${categoryString}`;
+    }
 
-      // //   let queryString = `/search?searchQeury=${encodeURIComponent(searchQeury || "")}`;
+    if (sort) {
+      queryString += `&sort=${encodeURIComponent(sort)}`;
+    }
 
-      // //   if (categories?.length > 0) {
-      // //     queryString += `&categories=${categories.join(",")}`;
-      // //   }
+    return {
+      url: queryString,
+      method: "GET",
+    };
+  },
+}),
 
-      // //   if (sort) {
-      // //     queryString += `&sort=${sort}`;
-      // //   }
 
-      // //   return {
-      // //     url: queryString,
-      // //     method: "GET",
-      // //   };
-      // },
-    }),
+
+
+
+
+
     getCreatorCourses: builder.query({
       query: () => ({
         url: "/",

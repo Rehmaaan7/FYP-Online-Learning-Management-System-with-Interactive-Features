@@ -78,6 +78,137 @@
 
 // export default Dashboard;
 
+// import React from "react";
+// import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+// import { useGetUserPurchasedCoursesQuery } from "@/features/api/purchaseApi";
+// import {
+//   CartesianGrid,
+//   Line,
+//   LineChart,
+//   ResponsiveContainer,
+//   Tooltip,
+//   XAxis,
+//   YAxis,
+// } from "recharts";
+
+// const Dashboard = () => {
+//   const { data, isLoading, isError } = useGetUserPurchasedCoursesQuery();
+
+//   if (isLoading) {
+//     return <h1>Loading...</h1>;
+//   }
+
+//   if (isError) {
+//     return <h1>Something went wrong!</h1>;
+//   }
+
+//   // API response contains getPurchasedCourses
+//   const purchasedCourses = data?.getPurchasedCourses || [];
+
+//   const courseData = purchasedCourses.map((course) => ({
+//     name: course.courseId?.title,
+//     price: course.courseId?.price,
+//   }));
+
+//   const revenue = purchasedCourses.reduce(
+//     (acc, course) => acc + (course.amount || 0),
+//     0
+//   );
+
+//   const sales = purchasedCourses?.length;
+
+//   return (
+//     <div className="space-y-6 mt-18">
+
+  
+//   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+//     <Card>
+//       <CardHeader>
+//         <CardTitle>Total Sales</CardTitle>
+//       </CardHeader>
+//       <CardContent>
+//         <p className="text-3xl font-bold text-blue-600">
+//           {sales}
+//         </p>
+//       </CardContent>
+//     </Card>
+
+//     <Card>
+//       <CardHeader>
+//         <CardTitle>Total Revenue</CardTitle>
+//       </CardHeader>
+//       <CardContent>
+//         <p className="text-3xl font-bold text-green-600">
+//           PKR {revenue}
+//         </p>
+//       </CardContent>
+//     </Card>
+
+//   </div>
+
+  
+//   <Card>
+//     <CardHeader>
+//       <CardTitle>Course Prices</CardTitle>
+//     </CardHeader>
+
+//     <CardContent>
+//       <div className="w-full h-[400px]">
+//         <ResponsiveContainer width="100%" height={250}>
+//           <LineChart data={courseData}>
+//             <CartesianGrid strokeDasharray="3 3" />
+
+//             <XAxis
+//               dataKey="name"
+//               angle={-15}
+//               textAnchor="end"
+//               interval={0}
+//               height={70}
+//             />
+
+//             <YAxis />
+
+//             <Tooltip
+//               formatter={(value) => [
+//                 `PKR ${value}`,
+//                 "Price",
+//               ]}
+//             />
+
+//             <Line
+//               type="monotone"
+//               dataKey="price"
+//               stroke="#2563eb"
+//               strokeWidth={3}
+//             />
+//           </LineChart>
+//         </ResponsiveContainer>
+//       </div>
+//     </CardContent>
+//   </Card>
+
+// </div>
+//   );
+// };
+
+// export default Dashboard;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useGetUserPurchasedCoursesQuery } from "@/features/api/purchaseApi";
@@ -95,106 +226,136 @@ const Dashboard = () => {
   const { data, isLoading, isError } = useGetUserPurchasedCoursesQuery();
 
   if (isLoading) {
-    return <h1>Loading...</h1>;
+    return (
+      <div className="mx-auto max-w-7xl px-4 pt-20 pb-10 md:px-8">
+        <div className="rounded-2xl border border-yellow-200/70 bg-white p-8 text-center text-sm font-medium text-zinc-600 shadow-sm">
+          Loading dashboard...
+        </div>
+      </div>
+    );
   }
 
   if (isError) {
-    return <h1>Something went wrong!</h1>;
+    return (
+      <div className="mx-auto max-w-7xl px-4 pt-20 pb-10 md:px-8">
+        <div className="rounded-2xl border border-red-200 bg-white p-8 text-center text-sm font-medium text-red-600 shadow-sm">
+          Something went wrong!
+        </div>
+      </div>
+    );
   }
 
   // API response contains getPurchasedCourses
-  const purchasedCourses = data?.getPurchasedCourses || [];
+  const purchasedCourses = Array.isArray(data?.getPurchasedCourses)
+    ? data.getPurchasedCourses
+    : [];
 
-  const courseData = purchasedCourses.map((course) => ({
-    name: course.courseId?.title,
-    price: course.courseId?.price,
+  const courseData = purchasedCourses.map((course, index) => ({
+    name: course?.courseId?.title || `Course ${index + 1}`,
+    price: Number(course?.courseId?.price ?? 0),
   }));
 
   const revenue = purchasedCourses.reduce(
-    (acc, course) => acc + (course.amount || 0),
+    (acc, course) => acc + Number(course?.amount ?? 0),
     0
   );
 
-  const sales = purchasedCourses?.length;
+  const sales = purchasedCourses.length;
 
   return (
-    <div className="space-y-6 mt-18">
+    <div className="min-h-screen bg-gradient-to-br from-green-50/60 via-white to-yellow-50/40 px-4 pt-20 pb-12 md:px-8">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <Card className="rounded-2xl border-yellow-200/70 bg-white shadow-sm">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base font-semibold text-zinc-700">
+                Total Sales
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold text-green-700">{sales}</p>
+            </CardContent>
+          </Card>
 
-  
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card className="rounded-2xl border-yellow-200/70 bg-white shadow-sm">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base font-semibold text-zinc-700">
+                Total Revenue
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold text-emerald-600">
+                PKR {revenue.toLocaleString()}
+              </p>
+            </CardContent>
+          </Card>
+        </div>
 
-    <Card>
-      <CardHeader>
-        <CardTitle>Total Sales</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-3xl font-bold text-blue-600">
-          {sales}
-        </p>
-      </CardContent>
-    </Card>
+        <Card className="rounded-2xl border-yellow-200/70 bg-white shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-base font-semibold text-zinc-800">
+              Course Prices
+            </CardTitle>
+          </CardHeader>
 
-    <Card>
-      <CardHeader>
-        <CardTitle>Total Revenue</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-3xl font-bold text-green-600">
-          PKR {revenue}
-        </p>
-      </CardContent>
-    </Card>
+          <CardContent>
+            {courseData.length === 0 ? (
+              <div className="flex h-[260px] items-center justify-center text-sm text-zinc-500">
+                No sales data available yet.
+              </div>
+            ) : (
+              <div className="h-[320px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart
+                    data={courseData}
+                    margin={{ top: 10, right: 20, left: 10, bottom: 10 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
 
-  </div>
+                    <XAxis
+                      dataKey="name"
+                      angle={-15}
+                      textAnchor="end"
+                      interval={0}
+                      height={70}
+                      tick={{ fill: "#52525b", fontSize: 12 }}
+                    />
 
-  
-  <Card>
-    <CardHeader>
-      <CardTitle>Course Prices</CardTitle>
-    </CardHeader>
+                    <YAxis tick={{ fill: "#52525b", fontSize: 12 }} />
 
-    <CardContent>
-      <div className="w-full h-[400px]">
-        <ResponsiveContainer width="100%" height={250}>
-          <LineChart data={courseData}>
-            <CartesianGrid strokeDasharray="3 3" />
+                    <Tooltip
+                      formatter={(value) => [
+                        `PKR ${Number(value ?? 0).toLocaleString()}`,
+                        "Price",
+                      ]}
+                      contentStyle={{
+                        backgroundColor: "#ffffff",
+                        borderColor: "#fde68a",
+                        borderRadius: "0.75rem",
+                        color: "#18181b",
+                      }}
+                    />
 
-            <XAxis
-              dataKey="name"
-              angle={-15}
-              textAnchor="end"
-              interval={0}
-              height={70}
-            />
-
-            <YAxis />
-
-            <Tooltip
-              formatter={(value) => [
-                `PKR ${value}`,
-                "Price",
-              ]}
-            />
-
-            <Line
-              type="monotone"
-              dataKey="price"
-              stroke="#2563eb"
-              strokeWidth={3}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+                    <Line
+                      type="monotone"
+                      dataKey="price"
+                      stroke="#16a34a"
+                      strokeWidth={3}
+                      dot={{ fill: "#16a34a", r: 4 }}
+                      activeDot={{ r: 6, fill: "#15803d" }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
-    </CardContent>
-  </Card>
-
-</div>
+    </div>
   );
 };
 
 export default Dashboard;
-
-
 
 
 

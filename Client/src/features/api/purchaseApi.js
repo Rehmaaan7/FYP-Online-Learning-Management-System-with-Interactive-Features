@@ -17,13 +17,12 @@ export const purchaseApi = createApi(
                     body:{courseId}
                 })
             }),
-            getPurchaseDetialsWithStatus:builder.query({
-                query:(courseId)=>({
-                    url:`/course/${courseId}/detail-with-status`,
-                    method:"GET",
-                    // body:{courseId}
-                })
-            }),
+           getPurchaseStatus: builder.query({
+  query: (courseId) => ({
+    url: `/course/${courseId}/status`,
+    method: "GET",
+  }),
+}),
             getUserPurchasedCourses:builder.query({
                 query:()=>({
                     url:"/",
@@ -36,6 +35,6 @@ export const purchaseApi = createApi(
 )
 
 export const {useCheckoutSessionMutation,
-    useGetPurchaseDetialsWithStatusQuery,
+    useGetPurchaseStatusQuery,
     useGetUserPurchasedCoursesQuery,
 } = purchaseApi

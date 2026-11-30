@@ -27,6 +27,7 @@ export const apiAuth = createApi({
         }
       },
     }),
+
     logInUser: builder.mutation({
       query: (formData) => ({
         url: "login",
@@ -45,30 +46,54 @@ export const apiAuth = createApi({
         }
       },
     }),
+
     getUser: builder.query({
       query: () => ({
         url: "profile",
         method: "GET",
       }),
+
       async onQueryStarted(arg, { queryFulfilled, dispatch }) {
         try {
           const result = await queryFulfilled;
-          dispatch(loggedIn({ user: result.data.user }));
-        } catch (error) {
-          console.log(
-            "this error is from onquery started in createApi : ",
-            error,
+
+          dispatch(
+            loggedIn({
+              user: result.data.user,
+            }),
           );
+        } catch (error) {
+          if (error?.error?.status === 401) {
+            dispatch(loggedOut());
+          }
+
+          console.log("Get user failed:", error);
         }
       },
     }),
+
     updateUser: builder.mutation({
       query: (formData) => ({
         url: "profile/update",
         method: "PUT",
         body: formData,
-        credentials: "include",
       }),
+
+      async onQueryStarted(arg, { queryFulfilled, dispatch }) {
+        try {
+          const result = await queryFulfilled;
+
+          if (result.data?.user) {
+            dispatch(
+              loggedIn({
+                user: result.data.user,
+              })
+            );
+          }
+        } catch (error) {
+          console.log("Update user failed:", error);
+        }
+      },
     }),
     logOutUser: builder.mutation({
       query: () => ({
@@ -81,6 +106,9 @@ export const apiAuth = createApi({
           await queryFulfilled;
 
           dispatch(loggedOut());
+
+          // Clear cached API data
+          dispatch(apiAuth.util.resetApiState());
         } catch (error) {
           console.log("Logout failed:", error);
         }
