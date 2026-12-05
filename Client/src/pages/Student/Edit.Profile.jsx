@@ -303,7 +303,7 @@ const EditProfile = () => {
   };
 
   return (
-    <div className="py-16 px-4 md:px-10 max-w-7xl mx-auto">
+    <div className="py-14 sm:py-8 md:py-16 lg:py-20 px-4 md:px-10 max-w-7xl mx-auto ">
       {/* Heading */}
       <h1 className="text-3xl font-bold mb-10 bg-gradient-to-r from-green-600 via-amber-400 to-green-500 bg-clip-text text-transparent">
         Profile

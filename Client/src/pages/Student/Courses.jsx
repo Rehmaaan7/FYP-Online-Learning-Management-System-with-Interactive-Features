@@ -117,7 +117,7 @@ const Courses = ({ course }) => {
 
         {course?.level && (
           <Badge className="absolute right-3 top-3 rounded-full border-0 bg-yellow-300 px-2.5 py-1 text-xs font-semibold capitalize text-green-900 shadow hover:bg-yellow-300">
-            {course.level}
+            {course?.level}
           </Badge>
         )}
       </div>
