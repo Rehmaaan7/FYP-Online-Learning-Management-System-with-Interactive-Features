@@ -530,7 +530,7 @@ const CourseEdit = () => {
                 </SelectTrigger>
                 <SelectContent className="border-yellow-200 bg-white text-zinc-900">
                   <SelectGroup>
-                    <SelectItem value="develpment">development</SelectItem>
+                    <SelectItem value="development">development</SelectItem>
                     <SelectItem value="networking">networking</SelectItem>
                     <SelectItem value="artificial intelligence">
                       artificial intelligence
