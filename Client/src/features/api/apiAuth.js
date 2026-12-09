@@ -10,23 +10,23 @@ export const apiAuth = createApi({
   }),
   endpoints: (builder) => ({
     signUpUser: builder.mutation({
-      query: (formData) => ({
-        url: "signup",
-        method: "POST",
-        body: formData,
-      }),
-      async onQueryStarted(arg, { queryFulfilled, dispatch }) {
-        try {
-          const result = await queryFulfilled;
-          dispatch(loggedIn({ user: result.data.user }));
-        } catch (error) {
-          console.log(
-            "this error is from onquery started in createApi : ",
-            error,
-          );
-        }
-      },
-    }),
+  query: (formData) => ({
+    url: "signup",
+    method: "POST",
+    body: formData,
+  }),
+  async onQueryStarted(arg, { queryFulfilled }) {
+    try {
+      await queryFulfilled;
+      // Do NOT dispatch loggedIn here if the user must log in first
+    } catch (error) {
+      console.log(
+        "this error is from onquery started in createApi : ",
+        error,
+      );
+    }
+  },
+}),
 
     logInUser: builder.mutation({
       query: (formData) => ({

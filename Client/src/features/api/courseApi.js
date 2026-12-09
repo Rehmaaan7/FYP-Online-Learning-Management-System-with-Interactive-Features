@@ -5,10 +5,11 @@ export const courseApi = createApi({
   reducerPath: "courseApi",
   baseQuery: fetchBaseQuery({
     baseUrl: `${API_BASE_URL}/api/something/course`,
-    tagTypes: ["refetchTable", "refetchLectures", "lecture"],
+    tagTypes: ["refetchTable","refetchHome", "refetchLectures", "lecture"],
     credentials: "include",
   }),
   endpoints: (builder) => ({
+
     createCourse: builder.mutation({
       query: ({ title, category }) => ({
         url: "/",
@@ -17,12 +18,16 @@ export const courseApi = createApi({
       }),
       invalidatesTags: ["refetchTable"],
     }),
+
     getCourses: builder.query({
       query: () => ({
         url: "/home",
         method: "GET",
+        providesTags: ["refetchHome"],
       }),
     }),
+
+
     getSearchedCourses: builder.query({
   query: ({ searchQuery, categories, sort }) => {
     let queryString = `/search?query=${encodeURIComponent(searchQuery)}`;
@@ -59,14 +64,16 @@ export const courseApi = createApi({
       }),
       providesTags: ["refetchTable"],
     }),
+
     updateCoure: builder.mutation({
       query: ({ formData, courseId }) => ({
         url: `/${courseId}`,
         method: "PUT",
         body: formData,
       }),
-      invalidatesTags: ["refetchTable"],
+      invalidatesTags: ["refetchTable","refetchHome"],
     }),
+
     getCourse: builder.query({
       query: (courseId) => ({
         url: `/${courseId}`,
@@ -80,6 +87,8 @@ export const courseApi = createApi({
         body: { lectureTitle },
       }),
     }),
+
+
     getLecture: builder.query({
       query: (lectureId) => ({
         url: `/lectures/${lectureId}`,
@@ -95,6 +104,8 @@ export const courseApi = createApi({
       }),
       providesTags: ["refetchLectures"],
     }),
+
+
     updateLecture: builder.mutation({
       query: ({
         lectureTitle,
@@ -109,6 +120,8 @@ export const courseApi = createApi({
       }),
       invalidatesTags: ["refetchLectures", "lecture"],
     }),
+
+
     deleteLecture: builder.mutation({
       query: (lectureId) => ({
         url: `/lectures/${lectureId}`,
@@ -116,6 +129,13 @@ export const courseApi = createApi({
       }),
       invalidatesTags: ["refetchLectures, refetchLectures"],
     }),
+    deleteCourse: builder.mutation({
+  query: (courseId) => ({
+    url: `/${courseId}`,
+    method: "DELETE",
+  }),
+  invalidatesTags: ["refetchTable", "refetchHome"],
+}),
   }),
 });
 
@@ -132,4 +152,5 @@ export const {
   useDeleteLectureMutation,
   useGetLectureQuery,
   useToglePublishMutation,
+  useDeleteCourseMutation,
 } = courseApi;

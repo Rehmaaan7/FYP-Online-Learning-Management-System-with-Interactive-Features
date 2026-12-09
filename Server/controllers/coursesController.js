@@ -60,7 +60,6 @@ export const getCourse = async (req, res) => {
 
     const course = await Course.findOne({
       _id: courseId,
-      isPublished: true,
     })
       .populate({
         path: "creator",
@@ -566,12 +565,6 @@ export const getCreatorCourses = async (req, res) => {
     const userId = req.id;
     const courses = await Course.find({ creator: userId });
 
-    if (courses.length === 0) {
-      return res.status(404).json({
-        courses: [],
-        message: "no courses found",
-      });
-    }
     return res.status(200).json({
       courses,
     });
@@ -579,7 +572,7 @@ export const getCreatorCourses = async (req, res) => {
     console.log("error occoured in courses controller :", error);
     return res.status(500).json({
       success: false,
-      message: "course creation failed",
+      message: "some error occoured in finding creator courses",
     });
   }
 };
@@ -733,6 +726,10 @@ export const updateCourse = async (req, res) => {
 //     });
 //   }
 // };
+
+
+
+
 
 export const createLecture = async (req, res) => {
   try {
@@ -931,6 +928,9 @@ export const toglePublish = async (req, res) => {
   } catch (error) {
     console.log("error in togle publish controller : ", error)
   }
+
+
+
 }
 
 
@@ -943,3 +943,58 @@ export const toglePublish = async (req, res) => {
 
 
 
+export const deleteCourse = async (req, res) => {
+  try {
+    const { courseId } = req.params;
+    const course = await Course.findById(courseId);
+
+    if (!course) {
+      return res.status(404).json({
+        success: false,
+        message: "Course not found",
+      });
+    }
+
+    // Optional: ensure only the course creator (or admin) can delete it
+    if (course.creator?.toString() !== req.id?.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not authorized to delete this course",
+      });
+    }
+
+    // Delete thumbnail from Cloudinary if present
+    if (course.thumbnail) {
+      const publicId = course.thumbnail.split("/").pop().split(".")[0];
+      if (publicId) {
+        await deleteMedia(publicId);
+      }
+    }
+
+    // Delete associated lectures and their Cloudinary videos
+    if (Array.isArray(course.lectures) && course.lectures.length > 0) {
+      const lectures = await Lecture.find({ _id: { $in: course.lectures } });
+
+      for (const lecture of lectures) {
+        if (lecture.publicId) {
+          await deleteVideo(lecture.publicId);
+        }
+      }
+
+      await Lecture.deleteMany({ _id: { $in: course.lectures } });
+    }
+
+    await Course.findByIdAndDelete(courseId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Course deleted successfully",
+    });
+  } catch (error) {
+    console.log("Error in deleteCourse controller:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete course",
+    });
+  }
+};
