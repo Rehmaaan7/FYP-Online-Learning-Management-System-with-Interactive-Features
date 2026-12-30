@@ -268,7 +268,14 @@ const Login = () => {
               className="mx-auto block h-10 w-4/5 border-yellow-300 bg-white font-medium text-green-800 hover:bg-green-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-green-300 dark:hover:bg-zinc-700"
             >
                return
-            </Button>
+            </Button> 
+
+              <div className="mt-5 rounded-lg bg-muted p-3 text-xs text-muted-foreground">
+        <b>Demo accounts</b>:<br />
+        Student: student@mujeeb-lms.com / Student@123<br />
+        Instructure: instructor@mujeeb-lms.com / Instructure@123<br />
+        Admin: admin@mujeeb-lms.com / Admin@123
+      </div>
 
             <p className="mt-4 text-center text-sm text-zinc-600 dark:text-zinc-400">
               Don’t have an account?{" "}
