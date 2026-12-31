@@ -148,6 +148,7 @@
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useSignUpUserMutation } from "../features/api/apiAuth";
+import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
@@ -171,16 +172,20 @@ const SignUp = () => {
     signUpUser(formData);
   };
 
-  useEffect(() => {
-    if (isSuccess && data) {
-      toast.success(data?.message || "sign up successfull");
-      navigate("/login");
-    }
-    if (error) {
-      toast.error(error?.data?.message || "Some error occurred in signing up");
-    }
-  }, [data, error, isSuccess]);
+ useEffect(() => {
+  if (isSuccess && data) {
+    toast.success(data?.message || "Signup successful!");
+    navigate("/login");
+  }
 
+  if (error) {
+    toast.error(
+      getApiErrorMessage(error, "Signup failed. Please try again.")
+    );
+
+    console.error("Signup error:", error);
+  }
+}, [data, error, isSuccess, navigate]);
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-green-50 via-emerald-50/60 to-yellow-50/50 px-4 pt-20 pb-10 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
       <Card className="w-full max-w-md rounded-2xl border-yellow-200/70 bg-white/95 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 md:max-w-lg">
@@ -260,7 +265,7 @@ const SignUp = () => {
               type="button"
               variant="outline"
               disabled={isLoading}
-              onClick={() => navigate(-1)}
+              onClick={() => navigate("/")}
               className="mx-auto block h-10 w-4/5 border-yellow-300 bg-white font-medium text-green-800 hover:bg-green-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-green-300 dark:hover:bg-zinc-700"
             >
              
