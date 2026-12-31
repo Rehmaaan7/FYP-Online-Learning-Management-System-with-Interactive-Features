@@ -163,6 +163,7 @@ import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { Loader2 } from "lucide-react";
 import { useLogInUserMutation } from "@/features/api/apiAuth.js";
+import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -185,16 +186,20 @@ const Login = () => {
     logInUser(data);
   };
 
-  useEffect(() => {
-    if (isSuccess && data) {
-      toast.success(data.message || `wellcome back ${data.name}`);
-      navigate("/");
-    }
-    if (error) {
-      toast.error(error?.data?.message || "Some error occurred in login");
-      console.log(error);
-    }
-  }, [data, error, isSuccess]);
+useEffect(() => {
+  if (isSuccess && data) {
+    toast.success(data.message || "Welcome back!");
+    navigate("/");
+  }
+
+  if (error) {
+    toast.error(
+      getApiErrorMessage(error, "Login failed. Please try again.")
+    );
+
+    console.error("Login error:", error);
+  }
+}, [data, error, isSuccess, navigate]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50/60 to-yellow-50/50 px-4 pt-20 pb-10 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 flex items-center justify-center">
@@ -264,7 +269,7 @@ const Login = () => {
               type="button"
               variant="outline"
               disabled={isLoading}
-              onClick={() => navigate(-1)}
+              onClick={() => navigate("/")}
               className="mx-auto block h-10 w-4/5 border-yellow-300 bg-white font-medium text-green-800 hover:bg-green-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-green-300 dark:hover:bg-zinc-700"
             >
                return
