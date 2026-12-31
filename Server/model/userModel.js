@@ -19,7 +19,7 @@ const projectSchema = new mongoose.Schema({
     role:{
         type:String,
         enum:["admin","instructor", "student"],
-        default:"instructor"
+        default:"student"
     },
     enrolledcourses:[
         {
