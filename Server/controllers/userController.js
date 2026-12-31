@@ -5,6 +5,92 @@ import { deleteMedia, uploadMedia } from "../utils/cloudinary.js";
 import { response } from "express";
 
 
+
+
+export const SignUp = async (req, res) => {
+  try {
+    const { name, email, password, role } = req.body;
+
+    // Validation error
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        errorType: "VALIDATION_ERROR",
+        message: "All fields are required.",
+      });
+    }
+
+    // Check existing user
+    const user = await User.findOne({ email });
+
+    if (user) {
+      return res.status(409).json({
+        success: false,
+        errorType: "CONFLICT_ERROR",
+        message: "Email already exists.",
+      });
+    }
+
+    const hashedPass = await bcrypt.hash(password, 10);
+
+    await User.create({
+      name,
+      email,
+      password: hashedPass,
+      role,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "User created successfully.",
+    });
+
+  } catch (error) {
+    console.error("Signup error:", error);
+
+    // Database connection errors
+    if (
+      error.name === "MongoServerSelectionError" ||
+      error.name === "MongoNetworkError" ||
+      error.name === "MongooseServerSelectionError"
+    ) {
+      return res.status(503).json({
+        success: false,
+        errorType: "DATABASE_ERROR",
+        message: "Database is currently unavailable.",
+      });
+    }
+
+    // Mongoose validation errors
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        success: false,
+        errorType: "VALIDATION_ERROR",
+        message: "Invalid user information.",
+      });
+    }
+
+    // Duplicate key error (MongoDB)
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        errorType: "CONFLICT_ERROR",
+        message: "Email already exists.",
+      });
+    }
+
+    // Unexpected server error
+    return res.status(500).json({
+      success: false,
+      errorType: "SERVER_ERROR",
+      message: "Something went wrong. Please try again later.",
+    });
+  }
+};
+
+
+
+
 export const LogIn = async (req, res) => {
   try {
     const { email, password } = req.body;
