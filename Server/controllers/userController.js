@@ -4,73 +4,67 @@ import { cookieOptions, generateTOken } from "../utils/generate.token.js";
 import { deleteMedia, uploadMedia } from "../utils/cloudinary.js";
 import { response } from "express";
 
-export const SignUp = async (req, res) => {
-  try {
-    const { name, email, password, role } = req.body;
-    if (!name || !email || !password) {
-      return res.status(401).json({
-        success: false,
-        message: "all feilds are required",
-      });
-    }
-    const user = await User.findOne({ email });
-    if (user) {
-      return res.status(400).json({
-        success: false,
-        message: "email already exists",
-      });
-    }
-    const hashedPass = await bcrypt.hash(password, 10);
-
-    await User.create({
-      name,
-      email,
-      password: hashedPass,
-      role,
-    });
-    return res.status(201).json({
-      success: true,
-      message: "user created successfully",
-    });
-  } catch (error) {
-    console.log("error occured signing up : ", error);
-    return res.status(500).json({
-      success: false,
-      message: "registeration failed",
-    });
-  }
-};
 
 export const LogIn = async (req, res) => {
   try {
     const { email, password } = req.body;
+
     if (!email || !password) {
       return res.status(400).json({
         success: false,
-        message: "all fields are required",
-      });
-    }
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: "invalid username or password",
-      });
-    }
-    const checkPassword = await bcrypt.compare(password, user.password);
-    if (!checkPassword) {
-      return res.status(400).json({
-        success: false,
-        message: "invalid username or password",
+        errorType: "VALIDATION_ERROR",
+        message: "Email and password are required.",
       });
     }
 
-    generateTOken(res, user, `wellcome back ${user.name}`);
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        errorType: "AUTHENTICATION_ERROR",
+        message: "Invalid email or password.",
+      });
+    }
+
+    const checkPassword = await bcrypt.compare(
+      password,
+      user.password
+    );
+
+    if (!checkPassword) {
+      return res.status(401).json({
+        success: false,
+        errorType: "AUTHENTICATION_ERROR",
+        message: "Invalid email or password.",
+      });
+    }
+
+    return generateTOken(
+      res,
+      user,
+      `Welcome back ${user.name}`
+    );
+
   } catch (error) {
-    console.log("error occured in login : ", error);
+    console.error("Login error:", error);
+
+    if (
+      error.name === "MongoServerSelectionError" ||
+      error.name === "MongoNetworkError" ||
+      error.name === "MongooseServerSelectionError"
+    ) {
+      return res.status(503).json({
+        success: false,
+        errorType: "DATABASE_ERROR",
+        message: "Database is currently unavailable.",
+      });
+    }
+
     return res.status(500).json({
       success: false,
-      message: "logging in failed",
+      errorType: "SERVER_ERROR",
+      message: "Something went wrong. Please try again later.",
     });
   }
 };
