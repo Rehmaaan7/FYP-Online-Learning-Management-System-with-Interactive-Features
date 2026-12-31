@@ -222,7 +222,9 @@ useEffect(() => {
               <input
                 type="email"
                 placeholder="Enter your email"
-                {...register("email")}
+                {...register("email", {
+    setValueAs: (value) => value?.trim(),
+  })}
                 className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-zinc-900 placeholder-zinc-400 outline-none transition-all duration-200 focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-500 dark:focus:border-green-500"
               />
             </div>
@@ -278,7 +280,7 @@ useEffect(() => {
               <div className="mt-5 rounded-lg bg-muted p-3 text-xs text-muted-foreground">
         <b>Demo accounts</b>:<br />
         Student: student@mujeeb-lms.com / Student@123<br />
-        Instructure: instructor@mujeeb-lms.com / Instructure@123<br />
+        Instructure: instructor@mujeeb-lms.com / Instructor@123<br />
         Admin: admin@mujeeb-lms.com / Admin@123
       </div>
 
